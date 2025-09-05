@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🌈 Snake Game with Levels</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+
+    .game-container {
+      text-align: center;
+    }
+
+    canvas {
+      background: #111;
+      border: 4px solid #fff;
+      box-shadow: 0 0 20px #000;
+      margin-top: 10px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    .score {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .game-over {
+      font-size: 24px;
+      margin-top: 15px;
+      color: #ff4d4d;
+      font-weight: bold;
+      display: none;
+    }
+
+    button, select {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button {
+      background-color: #00ff99;
+      color: #111;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #00cc77;
+    }
+
+    select {
+      background-color: #fff;
+      color: #333;
+      margin-right: 10px;
+    }
+
+    .controls {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-container">
+    <h1>🐍 Snake Game with Levels</h1>
+    
+    <div class="controls">
+      <select id="levelSelect">
+        <option value="200">🟢 Easy</option>
+        <option value="120" selected>🟡 Medium</option>
+        <option value="70">🔴 Hard</option>
+      </select>
+      <button onclick="startGame()">🎮 Start Game</button>
+    </div>
+
+    <div class="score">Score: <span id="score">0</span></div>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+    <div class="game-over" id="gameOver">💀 Game Over!</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const box = 20;
+    let snake = [];
+    let food = {};
+    let dx = box;
+    let dy = 0;
+    let score = 0;
+    let gameInterval;
+    let isGameOver = false;
+
+    function startGame() {
+      const speed = parseInt(document.getElementById("levelSelect").value);
+
+      snake = [{ x: 9 * box, y: 10 * box }];
+      dx = box;
+      dy = 0;
+      score = 0;
+      isGameOver = false;
+      document.getElementById("gameOver").style.display = "none";
+      document.getElementById("score").textContent = score;
+      placeFood();
+
+      clearInterval(gameInterval);
+      gameInterval = setInterval(draw, speed);
+    }
+
+    function placeFood() {
+      food = {
+        x: Math.floor(Math.random() * (canvas.width / box)) * box,
+        y: Math.floor(Math.random() * (canvas.height / box)) * box
+      };
+    }
+
+    function draw() {
+      ctx.fillStyle = "#111";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < snake.length; i++) {
+        ctx.fillStyle = i === 0 ? "#00ffcc" : "#00ffaa";
+        ctx.fillRect(snake[i].x, snake[i].y, box, box);
+        ctx.strokeStyle = "#222";
+        ctx.strokeRect(snake[i].x, snake[i].y, box, box);
+      }
+
+      ctx.fillStyle = "#ff4d4d";
+      ctx.fillRect(food.x, food.y, box, box);
+
+      const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+
+      if (
+        head.x < 0 || head.x >= canvas.width ||
+        head.y < 0 || head.y >= canvas.height ||
+        collision(head, snake)
+      ) {
+        clearInterval(gameInterval);
+        document.getElementById("gameOver").style.display = "block";
+        isGameOver = true;
+        return;
+      }
+
+      snake.unshift(head);
+
+      if (head.x === food.x && head.y === food.y) {
+        score++;
+        document.getElementById("score").textContent = score;
+        placeFood();
+      } else {
+        snake.pop();
+      }
+    }
+
+    function collision(head, array) {
+      for (let i = 0; i < array.length; i++) {
+        if (head.x === array[i].x && head.y === array[i].y) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    document.addEventListener("keydown", direction);
+    function direction(e) {
+      if (isGameOver) return;
+
+      if (e.key === "ArrowLeft" && dx === 0) {
+        dx = -box; dy = 0;
+      } else if (e.key === "ArrowUp" && dy === 0) {
+        dx = 0; dy = -box;
+      } else if (e.key === "ArrowRight" && dx === 0) {
+        dx = box; dy = 0;
+      } else if (e.key === "ArrowDown" && dy === 0) {
+        dx = 0; dy = box;
+      }
+    }
+  </script>
+
+</body>
+</html>
